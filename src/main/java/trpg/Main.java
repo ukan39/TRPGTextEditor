@@ -201,14 +201,14 @@ public class Main extends Application {
         stage.setHeight(340);
         session.updateTitle();
         stage.setOnCloseRequest(event -> {
-            if (!confirmDiscardChanges(session)) {
+            if (shouldAbortForUnsavedChanges(session)) {
                 event.consume();
             }
         });
     }
 
     private void createNewDocument(EditorSession session) {
-        if (!confirmDiscardChanges(session)) {
+        if (shouldAbortForUnsavedChanges(session)) {
             return;
         }
         session.loading = true;
@@ -235,7 +235,7 @@ public class Main extends Application {
             return;
         }
 
-        if (!confirmDiscardChanges(session)) {
+        if (shouldAbortForUnsavedChanges(session)) {
             return;
         }
 
@@ -286,9 +286,9 @@ public class Main extends Application {
         }
     }
 
-    private boolean confirmDiscardChanges(EditorSession session) {
+    private boolean shouldAbortForUnsavedChanges(EditorSession session) {
         if (!session.dirty) {
-            return true;
+            return false;
         }
 
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
@@ -302,10 +302,14 @@ public class Main extends Application {
         alert.getButtonTypes().setAll(save, discard, cancel);
 
         Optional<ButtonType> result = alert.showAndWait();
-        if (result.isEmpty() || result.get() == cancel) {
-            return false;
+        if (result.isEmpty()) {
+            return true;
         }
-        return result.get() == discard || (result.get() == save && saveDocument(session));
+        ButtonType choice = result.get();
+        if (choice == save) {
+            return !saveDocument(session);
+        }
+        return choice != discard;
     }
 
     private FileChooser createFileChooser(String title) {
@@ -325,7 +329,7 @@ public class Main extends Application {
         alert.showAndWait();
     }
 
-    private final class EditorSession {
+    private static final class EditorSession {
         private final Stage stage;
         private final String title;
         private final InlineCssTextArea editor;
@@ -401,6 +405,7 @@ public class Main extends Application {
         );
     }
 
+    @SuppressWarnings("unused") // Entry point configured in build.gradle.kts
     public static void main(String[] args) {
         launch(args);
     }
