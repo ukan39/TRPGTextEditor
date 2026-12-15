@@ -19,6 +19,10 @@ java {
     }
 }
 
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
+}
+
 javafx {
     version = "17.0.14"
     modules = listOf("javafx.controls", "javafx.fxml")
@@ -26,6 +30,7 @@ javafx {
 
 dependencies {
     implementation("org.fxmisc.richtext:richtextfx:0.11.2")
+    implementation("com.google.code.gson:gson:2.10.1")
 }
 
 application {
